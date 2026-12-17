@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Style - IoT Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dash-bg">
+
+    <div class="floating-blocks" id="floatingBlocks"></div>
+
+    <header class="dash-header">
+        <div class="brand-row">
+            <div class="mini-rbx-icon"></div>
+            <div>
+                <h1 style="font-family: 'Montserrat', sans-serif; font-size: 1.4rem; font-weight: 900; line-height: 1.1;">
+                    ROBLOX IoT2 DASHBOARD
+                </h1>
+                <small id="userDisplay" style="color: #00e692; font-weight: 600;">PLAYER: LOADING...</small>
+            </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">LOG OUT</button>
+    </header>
+
+    <main class="grid-container">
+        <!-- Temp1 (V2) -->
+        <div class="rbx-card">
+            <div class="card-title">🌡️ TEMP 1 (V2)</div>
+            <div class="sensor-value" id="temp1Val">--</div>
+            <div class="sensor-unit">°C</div>
+        </div>
+
+        <!-- Humidity1 (V4) -->
+        <div class="rbx-card">
+            <div class="card-title">💧 HUMIDITY 1 (V4)</div>
+            <div class="sensor-value" id="humid1Val">--</div>
+            <div class="sensor-unit">%</div>
+        </div>
+
+        <!-- Button1 / LED1 (V0) -->
+        <div class="rbx-card">
+            <div class="card-title">💡 LED 1 CONTROL (V0)</div>
+            <div class="led-indicator" id="led1Dot"></div>
+            <div id="led1Status" class="led-status status-off">STATUS: OFF</div>
+            <button id="btnLed1" class="btn-led btn-turn-on" onclick="toggleLed(1, event)">
+                เปิด LED 1
+            </button>
+        </div>
+
+        <!-- Button2 / LED2 (V1) -->
+        <div class="rbx-card">
+            <div class="card-title">⚡ LED 2 CONTROL (V1)</div>
+            <div class="led-indicator" id="led2Dot"></div>
+            <div id="led2Status" class="led-status status-off">STATUS: OFF</div>
+            <button id="btnLed2" class="btn-led btn-turn-on" onclick="toggleLed(2, event)">
+                เปิด LED 2
+            </button>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script>
+        // ตรวจสอบการ Login
+        if (sessionStorage.getItem("rbx_logged_in") !== "true") {
+            window.location.href = "index.html";
+        } else {
+            document.getElementById("userDisplay").textContent =
+                "PLAYER: " + (sessionStorage.getItem("rbx_user") || "GUEST").toUpperCase();
+        }
+
+        // บล็อกลอยพื้นหลัง
+        const blocksContainer = document.getElementById('floatingBlocks');
+        for (let i = 0; i < 10; i++) {
+            const b = document.createElement('div');
+            b.className = 'floating-block';
+            b.style.left = Math.random() * 100 + 'vw';
+            const size = 18 + Math.random() * 28;
+            b.style.width = size + 'px';
+            b.style.height = size + 'px';
+            b.style.animationDuration = (11 + Math.random() * 12) + 's';
+            b.style.animationDelay = (Math.random() * 8) + 's';
+            blocksContainer.appendChild(b);
+        }
+
+        let currentLed1 = 0;
+        let currentLed2 = 0;
+        let lastTemp = null;
+        let lastHumid = null;
+
+        function createRipple(event, button) {
+            if (!event) return;
+            const circle = document.createElement('span');
+            const diameter = Math.max(button.clientWidth, button.clientHeight);
+            const radius = diameter / 2;
+            const rect = button.getBoundingClientRect();
+            circle.style.width = circle.style.height = `${diameter}px`;
+            circle.style.left = `${event.clientX - rect.left - radius}px`;
+            circle.style.top = `${event.clientY - rect.top - radius}px`;
+            circle.classList.add('ripple');
+            const old = button.querySelector('.ripple');
+            if (old) old.remove();
+            button.appendChild(circle);
+        }
+
+        function animateValue(el, newVal) {
+            el.textContent = newVal;
+            el.classList.remove('value-pop');
+            void el.offsetWidth;
+            el.classList.add('value-pop');
+            setTimeout(() => el.classList.remove('value-pop'), 300);
+        }
+
+        function updateLedUI(num, state) {
+            const statusEl = document.getElementById(`led${num}Status`);
+            const btnEl = document.getElementById(`btnLed${num}`);
+            const dotEl = document.getElementById(`led${num}Dot`);
+
+            if (state === 1) {
+                statusEl.textContent = "STATUS: ON";
+                statusEl.className = "led-status status-on";
+                btnEl.textContent = `ปิด LED ${num}`;
+                btnEl.className = "btn-led btn-turn-off";
+                dotEl.className = "led-indicator on";
+            } else {
+                statusEl.textContent = "STATUS: OFF";
+                statusEl.className = "led-status status-off";
+                btnEl.textContent = `เปิด LED ${num}`;
+                btnEl.className = "btn-led btn-turn-on";
+                dotEl.className = "led-indicator";
+            }
+        }
+
+        async function toggleLed(num, event) {
+            const btnEl = document.getElementById(`btnLed${num}`);
+            createRipple(event, btnEl);
+
+            const pin = num === 1 ? BLYNK_CONFIG.PINS.LED1 : BLYNK_CONFIG.PINS.LED2;
+            const newState = (num === 1 ? currentLed1 : currentLed2) === 1 ? 0 : 1;
+
+            const success = await blynkUpdate(pin, newState);
+            if (success) {
+                if (num === 1) currentLed1 = newState;
+                else currentLed2 = newState;
+                updateLedUI(num, newState);
+            } else {
+                alert("ส่งคำสั่งไปยัง Blynk ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ");
+            }
+        }
+
+        async function refreshData() {
+            const data = await fetchDashboardData();
+
+            if (data.temp1 !== lastTemp) {
+                animateValue(document.getElementById("temp1Val"), data.temp1);
+                lastTemp = data.temp1;
+            }
+            if (data.humidity1 !== lastHumid) {
+                animateValue(document.getElementById("humid1Val"), data.humidity1);
+                lastHumid = data.humidity1;
+            }
+
+            currentLed1 = data.led1;
+            currentLed2 = data.led2;
+            updateLedUI(1, currentLed1);
+            updateLedUI(2, currentLed2);
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = "index.html";
+        }
+
+        refreshData();
+        setInterval(refreshData, 2000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,526 @@
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Montserrat:wght@700;800;900&display=swap');
+
+:root {
+    --rbx-dark: #111214;
+    --rbx-card: rgba(35, 37, 39, 0.86);
+    --rbx-card-solid: #232527;
+    --rbx-border: rgba(255, 255, 255, 0.14);
+    --rbx-text: #ffffff;
+    --rbx-muted: #bdbebe;
+    --rbx-green: #00b06f;
+    --rbx-green-hover: #00d285;
+    --rbx-red: #f74b52;
+    --rbx-blue: #335fff;
+    --rbx-cyan: #00a2ff;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Kanit', 'Montserrat', sans-serif;
+}
+
+body {
+    background-color: var(--rbx-dark);
+    color: var(--rbx-text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ====== Animated Background Layer (Ken Burns zoom/pan) ====== */
+.login-bg-wrapper {
+    position: fixed;
+    inset: -20px;
+    background: linear-gradient(135deg, rgba(17, 18, 20, 0.55), rgba(17, 18, 20, 0.82)),
+                url('bg-roblox.jpg') no-repeat center center;
+    background-size: cover;
+    z-index: -2;
+    animation: bgDrift 22s ease-in-out infinite alternate;
+    filter: brightness(0.9);
+}
+
+@keyframes bgDrift {
+    0%   { transform: scale(1.0) translate(0px, 0px); }
+    50%  { transform: scale(1.08) translate(-12px, -8px); }
+    100% { transform: scale(1.12) translate(10px, 8px); }
+}
+
+/* Floating Roblox-style tilted squares */
+.floating-blocks {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.floating-block {
+    position: absolute;
+    bottom: -80px;
+    width: 34px;
+    height: 34px;
+    border: 4px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    animation: floatUp linear infinite;
+}
+
+.floating-block::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(0) rotate(12deg) scale(0.8);
+        opacity: 0;
+    }
+    15% { opacity: 1; }
+    85% { opacity: 0.7; }
+    100% {
+        transform: translateY(-115vh) rotate(220deg) scale(1.15);
+        opacity: 0;
+    }
+}
+
+/* ====== Page Layouts ====== */
+.login-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.dash-bg {
+    background:
+        radial-gradient(circle at 15% 20%, rgba(51, 95, 255, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(0, 176, 111, 0.20), transparent 45%),
+        var(--rbx-dark);
+    padding: 24px 20px;
+}
+
+/* ====== Login Card (Interactive 3D Tilt + Slide In) ====== */
+.rbx-login-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--rbx-card);
+    border: 1.5px solid var(--rbx-border);
+    border-radius: 16px;
+    padding: 36px 28px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    animation: cardEntrance 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transform-style: preserve-3d;
+    transition: transform 0.18s ease-out, box-shadow 0.25s ease;
+    position: relative;
+}
+
+.rbx-login-card:hover {
+    box-shadow: 0 30px 75px rgba(0, 162, 255, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+@keyframes cardEntrance {
+    0% {
+        opacity: 0;
+        transform: translateY(36px) scale(0.94);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Shake on wrong password */
+@keyframes shakeError {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+}
+
+.shake {
+    animation: shakeError 0.4s ease;
+}
+
+/* Roblox Logo Square Icon */
+.rbx-logo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.rbx-icon {
+    width: 48px;
+    height: 48px;
+    background: #ffffff;
+    border-radius: 10px;
+    transform: rotate(14deg);
+    position: relative;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(255, 255, 255, 0.22);
+    animation: iconSpinBounce 4s ease-in-out infinite;
+}
+
+.rbx-icon::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: #1a1c1e;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 2px;
+}
+
+@keyframes iconSpinBounce {
+    0%, 100% { transform: rotate(14deg) scale(1); }
+    50% { transform: rotate(-10deg) scale(1.08); }
+}
+
+.rbx-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.rbx-subtitle {
+    font-size: 0.9rem;
+    color: var(--rbx-muted);
+    letter-spacing: 1px;
+    margin-top: 2px;
+}
+
+/* ====== Inputs ====== */
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--rbx-muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 13px 15px;
+    background: rgba(17, 18, 20, 0.85);
+    border: 1.5px solid #494d50;
+    color: #fff;
+    font-size: 1rem;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.form-group input:focus {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0, 162, 255, 0.35);
+    transform: translateY(-1px);
+}
+
+/* ====== Primary Roblox Play Button (Ripple + Hover Lift) ====== */
+.btn-rbx {
+    width: 100%;
+    padding: 14px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #fff;
+    background: var(--rbx-green);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0, 176, 111, 0.35);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, box-shadow 0.2s;
+}
+
+.btn-rbx:hover {
+    background: var(--rbx-green-hover);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 28px rgba(0, 210, 133, 0.45);
+}
+
+.btn-rbx:active {
+    transform: translateY(1px) scale(0.97);
+}
+
+.btn-rbx::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 40%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: rotate(25deg);
+    animation: shineSweep 3.2s ease-in-out infinite;
+}
+
+@keyframes shineSweep {
+    0%, 70% { left: -60%; }
+    100% { left: 130%; }
+}
+
+/* Click Ripple Circle */
+.ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(0);
+    animation: rippleAnim 0.55s ease-out;
+    pointer-events: none;
+}
+
+@keyframes rippleAnim {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* Music Toggle Button */
+.music-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 999;
+    background: rgba(35, 37, 39, 0.85);
+    border: 1.5px solid var(--rbx-border);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    backdrop-filter: blur(8px);
+    transition: transform 0.15s, border-color 0.2s;
+}
+
+.music-btn:hover {
+    transform: scale(1.06);
+    border-color: #fff;
+}
+
+.status-msg {
+    margin-top: 16px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.95rem;
+    min-height: 24px;
+}
+
+.error { color: var(--rbx-red); }
+.success { color: #00e692; }
+
+/* ====== Dashboard Header ====== */
+.dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-width: 1040px;
+    margin: 0 auto 28px auto;
+    padding: 18px 24px;
+    background: var(--rbx-card);
+    border: 1.5px solid var(--rbx-border);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    animation: cardEntrance 0.5s ease-out;
+}
+
+.brand-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.mini-rbx-icon {
+    width: 32px;
+    height: 32px;
+    background: #fff;
+    border-radius: 6px;
+    transform: rotate(14deg);
+    position: relative;
+    flex-shrink: 0;
+}
+
+.mini-rbx-icon::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    background: #1a1c1e;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 1px;
+}
+
+.logout-btn {
+    background: rgba(247, 75, 82, 0.15);
+    color: #ff6b72;
+    border: 1.5px solid rgba(247, 75, 82, 0.5);
+    padding: 9px 20px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+    background: var(--rbx-red);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* ====== Dashboard Grid & Cards ====== */
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    max-width: 1040px;
+    margin: 0 auto;
+}
+
+.rbx-card {
+    background: var(--rbx-card);
+    border: 1.5px solid var(--rbx-border);
+    border-radius: 16px;
+    padding: 26px 22px;
+    text-align: center;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s, box-shadow 0.25s;
+    animation: cardEntrance 0.6s ease-out backwards;
+}
+
+.rbx-card:nth-child(1) { animation-delay: 0.05s; }
+.rbx-card:nth-child(2) { animation-delay: 0.12s; }
+.rbx-card:nth-child(3) { animation-delay: 0.19s; }
+.rbx-card:nth-child(4) { animation-delay: 0.26s; }
+
+.rbx-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.card-title {
+    font-size: 1rem;
+    color: var(--rbx-muted);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+.sensor-value {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 3.4rem;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.value-pop {
+    transform: scale(1.12);
+    color: #00e692;
+}
+
+.sensor-unit {
+    font-size: 1.1rem;
+    color: var(--rbx-cyan);
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+/* ====== Interactive LED Status & Buttons ====== */
+.led-indicator {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    margin: 0 auto 10px auto;
+    background: #444;
+    transition: all 0.3s ease;
+}
+
+.led-indicator.on {
+    background: #00e692;
+    box-shadow: 0 0 12px #00e692, 0 0 28px rgba(0, 230, 146, 0.7);
+    animation: pulseGlow 1.8s infinite;
+}
+
+@keyframes pulseGlow {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+}
+
+.led-status {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    padding: 5px 14px;
+    display: inline-block;
+    border-radius: 999px;
+}
+
+.status-on {
+    background: rgba(0, 176, 111, 0.2);
+    color: #00e692;
+    border: 1px solid #00b06f;
+}
+
+.status-off {
+    background: rgba(247, 75, 82, 0.15);
+    color: #ff6b72;
+    border: 1px solid rgba(247, 75, 82, 0.45);
+}
+
+.btn-led {
+    width: 100%;
+    padding: 13px;
+    font-size: 1rem;
+    font-weight: 800;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, background 0.2s;
+}
+
+.btn-led:hover {
+    transform: translateY(-2px) scale(1.02);
+}
+
+.btn-led:active {
+    transform: scale(0.96);
+}
+
+.btn-turn-on {
+    background: var(--rbx-green);
+    box-shadow: 0 6px 18px rgba(0, 176, 111, 0.35);
+}
+
+.btn-turn-off {
+    background: var(--rbx-red);
+    box-shadow: 0 6px 18px rgba(247, 75, 82, 0.35);
+}

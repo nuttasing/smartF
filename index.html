@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roblox Style - IoT Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+
+    <!-- พื้นหลังเคลื่อนไหว -->
+    <div class="login-bg-wrapper"></div>
+    <div class="floating-blocks" id="floatingBlocks"></div>
+
+    <!-- ไฟล์เพลงประกอบ (ใส่ไฟล์ bgm.mp3 ไว้ในโฟลเดอร์เดียวกันหากต้องการ) -->
+    <audio id="bgm" loop>
+        <source src="bgm.mp3" type="audio/mpeg">
+    </audio>
+    <button class="music-btn" id="musicToggle" onclick="toggleMusic()">🔇 เปิดเพลง</button>
+
+    <div class="rbx-login-card" id="loginCard">
+        <div class="rbx-logo-wrap">
+            <div class="rbx-icon"></div>
+            <div class="rbx-title">ROBLOX IoT</div>
+            <div class="rbx-subtitle">TEMPLATE: iot2 • SMART CONTROL</div>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username (V6)</label>
+                <input type="text" id="username" placeholder="กรอก User..." required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password (V7)</label>
+                <input type="password" id="password" placeholder="กรอก Password..." required>
+            </div>
+
+            <button type="submit" class="btn-rbx" id="loginBtn">LOG IN</button>
+        </form>
+
+        <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        // สร้างบล็อกสี่เหลี่ยมลอยพื้นหลัง
+        const blocksContainer = document.getElementById('floatingBlocks');
+        for (let i = 0; i < 14; i++) {
+            const b = document.createElement('div');
+            b.className = 'floating-block';
+            b.style.left = Math.random() * 100 + 'vw';
+            const size = 20 + Math.random() * 34;
+            b.style.width = size + 'px';
+            b.style.height = size + 'px';
+            b.style.animationDuration = (9 + Math.random() * 12) + 's';
+            b.style.animationDelay = (Math.random() * 10) + 's';
+            blocksContainer.appendChild(b);
+        }
+
+        // อนิเมชั่นตอบโต้ 3D Tilt ตามเมาส์
+        const card = document.getElementById('loginCard');
+        document.addEventListener('mousemove', (e) => {
+            if (window.innerWidth < 640) return;
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 45;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 45;
+            card.style.transform = `perspective(1000px) rotateY(${-xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+        document.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg)';
+        });
+
+        // Ripple effect บนปุ่ม
+        function createRipple(event, button) {
+            const circle = document.createElement('span');
+            const diameter = Math.max(button.clientWidth, button.clientHeight);
+            const radius = diameter / 2;
+            const rect = button.getBoundingClientRect();
+            circle.style.width = circle.style.height = `${diameter}px`;
+            circle.style.left = `${event.clientX - rect.left - radius}px`;
+            circle.style.top = `${event.clientY - rect.top - radius}px`;
+            circle.classList.add('ripple');
+            const old = button.querySelector('.ripple');
+            if (old) old.remove();
+            button.appendChild(circle);
+        }
+        document.getElementById('loginBtn').addEventListener('click', (e) => createRipple(e, e.currentTarget));
+
+        // ควบคุมเพลง BGM
+        const bgm = document.getElementById('bgm');
+        const musicToggle = document.getElementById('musicToggle');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                bgm.pause();
+                musicToggle.textContent = "🔇 เปิดเพลง";
+            } else {
+                bgm.play().catch(err => console.log("Audio blocked:", err));
+                musicToggle.textContent = "🔊 ปิดเพลง";
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // จัดการการ Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const userInput = document.getElementById('username').value.trim();
+            const passInput = document.getElementById('password').value.trim();
+            const statusMsg = document.getElementById('statusMsg');
+            const loginBtn = document.getElementById('loginBtn');
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = "LOADING...";
+            statusMsg.className = "status-msg";
+            statusMsg.textContent = "กำลังเชื่อมต่อ Blynk Cloud...";
+
+            const result = await verifyLogin(userInput, passInput);
+
+            if (result.success) {
+                statusMsg.className = "status-msg success";
+                statusMsg.textContent = "เข้าสู่ระบบสำเร็จ! กำลังเข้าสู่ Dashboard...";
+                sessionStorage.setItem("rbx_logged_in", "true");
+                sessionStorage.setItem("rbx_user", userInput);
+
+                card.style.transition = "transform 0.45s ease, opacity 0.45s ease";
+                card.style.transform = "scale(1.08)";
+                card.style.opacity = "0";
+
+                setTimeout(() => {
+                    window.location.href = "dashboard.html";
+                }, 650);
+            } else {
+                statusMsg.className = "status-msg error";
+                statusMsg.textContent = result.message;
+                loginBtn.disabled = false;
+                loginBtn.textContent = "LOG IN";
+                document.getElementById('password').value = "";
+
+                card.classList.remove('shake');
+                void card.offsetWidth;
+                card.classList.add('shake');
+            }
+        });
+    </script>
+</body>
+</html>
